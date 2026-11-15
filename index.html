@@ -25,7 +25,7 @@ window.addEventListener('error',function(e){var ls=document.getElementById('load
 if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Array.isArray(r)?(r[0]||0):(r||0);r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();};}
 </script>
 <title>Países da União Europeia 🌍🚂</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;}
 html,body{width:100%;height:100%;overflow:hidden;background:#05091a;position:fixed;touch-action:none;}
@@ -328,6 +328,129 @@ canvas{display:block;width:100%;height:100%;touch-action:none;}
   #main-ovl .card{width:min(560px,70vw)!important;}
 }
 </style>
+<style id="tema-ue">
+/* ═══════════════════════════════════════════════════════════════════
+   TEMA "Central de Missões" — Países da UE (Comboio)
+   Contornos grossos, botões 3D com sombra dura, cartões, pontinhos dourados
+   e animações — com o azul-marinho e o dourado da União Europeia.
+   ═══════════════════════════════════════════════════════════════════ */
+:root{--ink:#010617;--navy:#0f1d55;--navy2:#1b2f86;--gold:#FFD600;--goldsh:#7a6200;--soft:#9cc4ff;--blue:#4d8dff;}
+
+/* fundo com pontinhos dourados suaves (visível à volta do jogo e nas janelas) */
+body::before{
+  background:
+    radial-gradient(rgba(255,214,0,.20) 1.5px,transparent 1.8px) 0 0/24px 24px,
+    radial-gradient(ellipse at 20% 20%,rgba(21,101,255,0.20),transparent 55%),
+    radial-gradient(ellipse at 80% 80%,rgba(156,39,176,0.15),transparent 55%),
+    linear-gradient(160deg,#02040f,#060a1e,#080520) !important;
+  animation:none !important;
+}
+.ovl-bg::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(rgba(255,214,0,.16) 1.5px,transparent 1.8px) 0 0/24px 24px;}
+.ovl-bg::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 55% at 50% 45%,rgba(255,214,0,.14),transparent 62%);animation:ueGlow 6s ease-in-out infinite;}
+@keyframes ueGlow{0%,100%{opacity:.35;transform:scale(1)}33%{opacity:1;transform:scale(1.06) translate(1%,-1%)}66%{opacity:.6;transform:scale(.97)}}
+
+body{font-family:'Nunito',sans-serif;}
+/* tipos de letra */
+#lvlTxt,#ptsTxt,#playerName,.hbtn,.card h2,.btn,.btn2,.btn-play,.btn-learn,.btn-learn-nav,.btn-learn-next,.credit,
+.modal-title,.modal-flags-label,.learn-name{font-family:'Fredoka One','Fredoka',cursive !important;font-weight:400;}
+
+/* ── BARRA DE TOPO (cartão) ── */
+#wrap{padding:6px 6px 6px;}
+#hud{margin:0 0 8px;border-radius:18px;min-height:54px;
+  background:linear-gradient(155deg,var(--navy),#0a1236) !important;
+  border:3px solid var(--gold) !important;box-shadow:0 5px 0 var(--goldsh),0 0 40px rgba(0,60,255,.18);
+  padding-top:4px;padding-bottom:4px;}
+#lvlTxt{background:var(--gold);color:var(--ink);border:2.5px solid var(--ink);border-radius:20px;box-shadow:0 2px 0 var(--ink);
+  padding:1px 10px;text-shadow:none;}
+#ptsTxt{color:#fff !important;font-size:clamp(10px,2.6vw,12px) !important;opacity:.9;font-family:'Fredoka One','Fredoka',cursive;}
+#playerName{background:#0a1236;color:#fff !important;border:2px solid rgba(255,214,0,.5);border-radius:12px;box-shadow:0 2px 0 var(--ink);
+  text-shadow:none !important;padding:2px 9px !important;}
+#timebar-wrap{height:15px;background:#0a1236;border:2.5px solid var(--ink);border-radius:9px;box-shadow:0 2px 0 var(--ink),inset 0 0 0 1px rgba(255,214,0,.25);}
+#timebar{background:linear-gradient(90deg,#4ade80,var(--blue),var(--gold)) !important;border-radius:6px;}
+#timeTxt{display:none !important;}
+.heart{filter:drop-shadow(0 1.5px 0 var(--ink));}
+.heart.lost{filter:grayscale(1);}
+.hbtn{background:var(--navy2);color:#fff;border:2.5px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s,background .12s;}
+.hbtn:hover{background:#2540a8;transform:translateY(-1px);box-shadow:0 4px 0 var(--ink);}
+.hbtn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
+.hbtn:focus-visible,.btn:focus-visible,.btn2:focus-visible,.btn-play:focus-visible,.btn-learn:focus-visible,.btn-learn-nav:focus-visible,.btn-learn-next:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+
+/* ── ÁREA DE JOGO (moldura) ── */
+#game{border:3px solid var(--ink);border-radius:18px;box-shadow:0 0 0 3px var(--gold),0 6px 0 3px var(--goldsh);}
+#game canvas#c{border-radius:15px;}
+
+/* ── JANELAS ── */
+.ovl-bg{background:rgba(2,6,23,.88);backdrop-filter:blur(8px);overflow:hidden;}
+#main-ovl .ovl-bg{background:rgba(2,6,23,.55);backdrop-filter:blur(3px);}
+.card,#main-ovl .card,.learn-card{
+  background:linear-gradient(155deg,var(--navy),#0a1236) !important;border:3px solid var(--gold) !important;border-radius:20px !important;
+  box-shadow:0 5px 0 var(--goldsh),0 0 40px rgba(0,60,255,.18) !important;
+  animation:cardPop .25s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes cardPop{from{transform:scale(.9) rotate(-1.5deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.card h2{color:var(--gold);text-shadow:0 3px 0 var(--ink);font-weight:400;}
+.card p{color:var(--soft);font-weight:800;}
+.big-score{text-shadow:0 4px 0 var(--ink);}
+
+/* janela inicial */
+.modal-hero{background:linear-gradient(155deg,#16277a,var(--navy)) !important;}
+.modal-hero::before{background:radial-gradient(ellipse at 60% 25%,rgba(255,214,0,.16),transparent 65%) !important;}
+.modal-title{color:var(--gold);text-shadow:0 4px 0 var(--ink) !important;font-weight:400;}
+.modal-sub{color:var(--soft);}
+.modal-flags-grid-wrap{background:rgba(1,6,23,.35);border-top:3px dotted rgba(255,214,0,.3);border-bottom:3px dotted rgba(255,214,0,.3);}
+.modal-flags-label{color:var(--gold);text-shadow:0 2px 0 var(--ink);}
+.modal-flag-canvas,.modal-flag-item canvas{border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink);}
+.modal-flag-item span{color:#fff;}
+.modal-rules{background:transparent;gap:7px;}
+.modal-rule{color:#fff;background:#0a1236;border:2px solid rgba(255,214,0,.4);border-radius:12px;box-shadow:0 3px 0 var(--ink);padding:5px 10px;}
+.modal-bottom{background:linear-gradient(0deg,#0a1236,var(--navy)) !important;}
+.credit{color:#fff;font-size:12px;opacity:.9;}
+#playerNameInput{background:#0a1236 !important;color:#fff !important;border:3px solid rgba(255,214,0,.85) !important;border-radius:12px !important;box-shadow:0 3px 0 var(--ink) !important;outline:none;}
+#playerNameInput:focus{outline:3px solid var(--blue);outline-offset:2px;}
+.modal-bottom label{color:var(--gold) !important;text-shadow:0 2px 0 var(--ink);}
+
+/* botões 3D */
+.btn,.btn-play{background:linear-gradient(180deg,#ffe066,#ffc800) !important;color:var(--ink) !important;border:3px solid var(--ink) !important;border-radius:14px !important;
+  box-shadow:0 4px 0 var(--ink) !important;transition:transform .08s,box-shadow .08s,background .12s;}
+.btn:hover,.btn-play:hover{background:linear-gradient(180deg,#fff08a,#ffd633) !important;transform:translateY(-2px);box-shadow:0 6px 0 var(--ink) !important;}
+.btn:active,.btn-play:active{transform:translateY(3px) !important;box-shadow:0 1px 0 var(--ink) !important;}
+#continueBtn{background:linear-gradient(180deg,#86efac,#4ade80) !important;}
+.btn2,.btn-learn-nav{background:var(--navy2) !important;color:#fff !important;border:2.5px solid var(--ink) !important;border-radius:14px !important;
+  box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s,background .12s;}
+.btn2:hover,.btn-learn-nav:hover{background:#2540a8 !important;transform:translateY(-2px);box-shadow:0 5px 0 var(--ink);}
+.btn2:active,.btn-learn-nav:active{transform:translateY(2px) !important;box-shadow:0 1px 0 var(--ink);}
+.btn-learn,.btn-learn-next{background:linear-gradient(180deg,#8fb8ff,#4d8dff) !important;color:var(--ink) !important;border:3px solid var(--ink) !important;border-radius:14px !important;
+  box-shadow:0 4px 0 var(--ink) !important;transition:transform .08s,box-shadow .08s;}
+.btn-learn:hover,.btn-learn-next:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink) !important;}
+.btn-learn:active,.btn-learn-next:active{transform:translateY(3px) !important;box-shadow:0 1px 0 var(--ink) !important;}
+/* nível escolhido (a página põe cor inline no escolhido) */
+.modal-diff .btn2[style*="border-color"]{background:var(--gold) !important;color:var(--ink) !important;border-color:var(--ink) !important;}
+.modal-diff .btn2[style*="0, 230, 118"]{background:#4ade80 !important;}
+.modal-diff .btn2[style*="255, 82, 82"]{background:#ff6b81 !important;}
+
+/* modo aprender */
+.learn-card{padding:clamp(16px,4vw,24px);}
+#learnFlagCanvas{border:3px solid var(--ink) !important;box-shadow:0 5px 0 var(--ink) !important;}
+.learn-name{text-shadow:0 3px 0 var(--ink);}
+.learn-fact{color:#fff;}
+.learn-dot{border:1.5px solid var(--ink);}
+.learn-dot.active{background:var(--gold);box-shadow:0 0 0 2px rgba(255,214,0,.3);}
+
+/* ecrãs finais (HTML gerado) */
+#main-card [style*="font-size:64px"]{text-shadow:0 4px 0 var(--ink);}
+
+/* balão do mascote */
+.vb-free-bubble{background:#fff !important;color:var(--ink) !important;border:3px solid var(--ink) !important;outline:none !important;
+  box-shadow:0 4px 0 var(--ink) !important;font-weight:400;}
+.vb-free-bubble::after{border-top-color:var(--ink) !important;}
+.vb-free-bubble::before{border-top-color:#fff !important;}
+
+@media(prefers-reduced-motion:reduce){.card,.learn-card,.ovl-bg::before{animation:none !important;}}
+html.no-anim .ovl-bg::before{animation:none !important;}
+#learnName{color:var(--gold) !important;}
+</style>
 </head>
 <body>
 <div id="loadscreen" style="position:fixed;inset:0;background:#05091a;display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:16px">
@@ -429,8 +552,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;}
 
         <div class="modal-rules">
           <div class="modal-rule"><span class="modal-rule-icon">👆</span><span>Toca na <b style="color:#FFD600">bandeira certa</b> para encheres os vagões!</span></div>
-          <div class="modal-rule"><span class="modal-rule-icon">❤️</span><span>Tens <b style="color:#ff6b6b">3 vidas</b> — se o tempo acabar, perdes uma vida!</span></div>
-          <div class="modal-rule"><span class="modal-rule-icon">⌛</span><span>Apanha as ampulhetas para ganhar <b style="color:#00e676">+10 segundos</b>!</span></div>
+          <div class="modal-rule"><span class="modal-rule-icon">❤️</span><span>Tens <b style="color:#ff6b6b">3 vidas</b> — cada bandeira errada tira uma! Sem pressas, sem tempo!</span></div>
           <div class="modal-rule"><span class="modal-rule-icon">⭐</span><span>Apanha a <b style="color:#FFD600">estrela</b> para pontos extra!</span></div>
           <div class="modal-rule"><span class="modal-rule-icon">💣</span><span>A <b style="color:#ff6600">bomba</b> destrói todas as bandeiras erradas!</span></div>
           <div class="modal-rule"><span class="modal-rule-icon">🔥</span><span>Acerta seguido para ganhar <b style="color:#ff9800">bónus de combo</b>!</span></div>
@@ -1141,7 +1263,7 @@ function lvlCfg(l){
   // Assim nunca há repetição desnecessária
   const nc=Math.min(COLORS.length,Math.max(l,2+Math.floor((l-1)*(COLORS.length-2)/19)|0));
   const si=Math.max(28,82-l*2.5|0);
-  const hc=l>=4?Math.min(0.20,0.08+(l-4)*0.008):0;
+  const hc=0; // sem ampulhetas
   return{speed:spd,timeLimit:tl,numColors:nc,spawnInterval:si,hourglassChance:hc};
 }
 
@@ -1480,13 +1602,7 @@ function startGame(){
   if(raf)cancelAnimationFrame(raf);loop();
 }
 
-function tick(){
-  if((state!=='play'&&state!=='entering')||paused)return;
-  if(state!=='play')return;
-  timeLeft=Math.max(0,timeLeft-1);updateHUD();
-  if(timeLeft<=10&&timeLeft>0){sndUrgent();urgency=1;}
-  if(timeLeft<=0){sndTimeout();stopChuf();levelFailed('time');}
-}
+function tick(){} // sem contagem decrescente
 
 function levelFailed(reason){
   state='levelup';stopChuf();urgency=0;streak=0;fallingArr=[];
@@ -1543,8 +1659,8 @@ function checkLevelComplete(){
   state='levelup';stopChuf();sndLevelUp();urgency=0;fallingArr=[];
   saveMaxLevel(level);
   setVbMood('excited',300);
-  const timePct=timeLeft/cfg.timeLimit;const noErrors=errorCount===0;
-  const stars=timePct>0.6&&noErrors?3:timePct>0.3||noErrors?2:1;
+  const noErrors=errorCount===0;
+  const stars=noErrors?3:errorCount<=2?2:1;
   const medals=['🥉','🥈','🥇'];
   const starBonus=stars*level*8+(lives*20);score+=starBonus;updateHUD();
   if(level<MAX_LEVELS)saveProgress(level+1,score,Math.min(maxLives,lives+1),difficulty);else clearProgress();
@@ -1745,11 +1861,9 @@ function showGameOver(){
 function updateHUD(){
   document.getElementById('lvlTxt').textContent='Nível '+level+' / '+MAX_LEVELS;
   document.getElementById('ptsTxt').textContent='⭐ '+score;
-  document.getElementById('timeTxt').textContent=timeLeft;
-  const pct=timeLeft/cfg.timeLimit*100;
-  const tb=document.getElementById('timebar');
-  tb.style.width=pct+'%';
-  tb.style.background=pct>60?'linear-gradient(90deg,#00e676,#69f0ae)':pct>30?'linear-gradient(90deg,#FFD600,#ffab00)':'linear-gradient(90deg,#ff5252,#ff1744)';
+  // a barra mostra os vagões já cheios (em vez do tempo)
+  const nw=train.wagons.filter(w=>w.type==='normal'),pct=nw.length?nw.filter(w=>w.filled).length/nw.length*100:0;
+  document.getElementById('timebar').style.width=pct+'%';
   const st=document.getElementById('streakTxt');if(st){st.textContent=streak>=3?'🔥'.repeat(Math.min(streak,5)):'';st.style.color=streak>=5?'#ff4444':'#FF9800';st.style.fontSize=streak>=5?'13px':'10px';}
   document.getElementById('recTxt').textContent='🏆 '+loadRecord();
   const themeNames={day:'☀️ Manhã',desert:'🌤️ Tarde',sunset:'🌅 Anoitecer',night:'🌙 Noite',snow:'❄️ Inverno'};
@@ -3380,7 +3494,7 @@ function loop(){
 // INTERAÇÃO (suporta vários dedos/toques em simultâneo)
 // ═══════════════════════════════════════════════════════════════
 function posFromPoint(clientX,clientY){const rect=cv.getBoundingClientRect();const sx=W/rect.width,sy=H/rect.height;return{x:(clientX-rect.left)*sx,y:(clientY-rect.top)*sy};}
-function stars_calc(){const timePct=timeLeft/cfg.timeLimit;return timePct>0.6?3:timePct>0.3?2:1;}
+function stars_calc(){return errorCount===0?3:errorCount<=2?2:1;}
 // ────────────────────────────────────────────────────
 
 function _drawFallingArr(){
@@ -3520,7 +3634,7 @@ function updateFalling(){
         break;
       } else {
         // ✗ ERRO
-        streak=0;errorCount++;
+        streak=0;errorCount++;loseLife();
         sndWrong();setVbMood('sad',90);screenShake();
         spawnPop(f.x,f.y,'#ff4444',10);
         showMsg('❌','#ff4444',f.x,f.y-S(20));
