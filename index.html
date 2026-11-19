@@ -369,7 +369,8 @@ body{font-family:'Nunito',sans-serif;}
   text-shadow:none !important;padding:2px 9px !important;}
 #timebar-wrap{height:15px;background:#0a1236;border:2.5px solid var(--ink);border-radius:9px;box-shadow:0 2px 0 var(--ink),inset 0 0 0 1px rgba(255,214,0,.25);}
 #timebar{background:linear-gradient(90deg,#4ade80,var(--blue),var(--gold)) !important;border-radius:6px;}
-#timeTxt{display:none !important;}
+#timebar.low{background:linear-gradient(90deg,#ff5252,#ff9800) !important;}
+#timeTxt{display:inline-block;font-size:clamp(13px,3.6vw,18px);}
 .heart{filter:drop-shadow(0 1.5px 0 var(--ink));}
 .heart.lost{filter:grayscale(1);}
 .hbtn{background:var(--navy2);color:#fff;border:2.5px solid var(--ink);border-radius:10px;box-shadow:0 3px 0 var(--ink);
@@ -552,7 +553,7 @@ html.no-anim .ovl-bg::before{animation:none !important;}
 
         <div class="modal-rules">
           <div class="modal-rule"><span class="modal-rule-icon">👆</span><span>Toca na <b style="color:#FFD600">bandeira certa</b> para encheres os vagões!</span></div>
-          <div class="modal-rule"><span class="modal-rule-icon">❤️</span><span>Tens <b style="color:#ff6b6b">3 vidas</b> — cada bandeira errada tira uma! Sem pressas, sem tempo!</span></div>
+          <div class="modal-rule"><span class="modal-rule-icon">❤️</span><span>Tens <b style="color:#ff6b6b">3 vidas</b> — perdes uma quando o <b style="color:#ff6b6b">tempo acaba</b>!</span></div>
           <div class="modal-rule"><span class="modal-rule-icon">⭐</span><span>Apanha a <b style="color:#FFD600">estrela</b> para pontos extra!</span></div>
           <div class="modal-rule"><span class="modal-rule-icon">💣</span><span>A <b style="color:#ff6600">bomba</b> destrói todas as bandeiras erradas!</span></div>
           <div class="modal-rule"><span class="modal-rule-icon">🔥</span><span>Acerta seguido para ganhar <b style="color:#ff9800">bónus de combo</b>!</span></div>
@@ -1602,7 +1603,13 @@ function startGame(){
   if(raf)cancelAnimationFrame(raf);loop();
 }
 
-function tick(){} // sem contagem decrescente
+function tick(){
+  // o tempo só corre durante o jogo (não em pausa, nem nos anúncios/transições)
+  if(state!=='play'||paused)return;
+  timeLeft=Math.max(0,timeLeft-1);
+  updateHUD();
+  if(timeLeft<=0)levelFailed('time'); // acabou o tempo → perde uma vida
+}
 
 function levelFailed(reason){
   state='levelup';stopChuf();urgency=0;streak=0;fallingArr=[];
@@ -1861,9 +1868,10 @@ function showGameOver(){
 function updateHUD(){
   document.getElementById('lvlTxt').textContent='Nível '+level+' / '+MAX_LEVELS;
   document.getElementById('ptsTxt').textContent='⭐ '+score;
-  // a barra mostra os vagões já cheios (em vez do tempo)
-  const nw=train.wagons.filter(w=>w.type==='normal'),pct=nw.length?nw.filter(w=>w.filled).length/nw.length*100:0;
-  document.getElementById('timebar').style.width=pct+'%';
+  // a barra mostra o tempo que falta (os vagões já cheios aparecem em baixo, em miniWagons)
+  const tlim=(cfg&&cfg.timeLimit)||60,pct=Math.max(0,Math.min(100,timeLeft/tlim*100));
+  const tb=document.getElementById('timebar');tb.style.width=pct+'%';tb.classList.toggle('low',timeLeft<=10);
+  const tt2=document.getElementById('timeTxt');if(tt2){tt2.textContent=Math.ceil(timeLeft);tt2.style.color=timeLeft<=10?'#ff5252':'#fff';}
   const st=document.getElementById('streakTxt');if(st){st.textContent=streak>=3?'🔥'.repeat(Math.min(streak,5)):'';st.style.color=streak>=5?'#ff4444':'#FF9800';st.style.fontSize=streak>=5?'13px':'10px';}
   document.getElementById('recTxt').textContent='🏆 '+loadRecord();
   const themeNames={day:'☀️ Manhã',desert:'🌤️ Tarde',sunset:'🌅 Anoitecer',night:'🌙 Noite',snow:'❄️ Inverno'};
@@ -3634,7 +3642,7 @@ function updateFalling(){
         break;
       } else {
         // ✗ ERRO
-        streak=0;errorCount++;loseLife();
+        streak=0;errorCount++;
         sndWrong();setVbMood('sad',90);screenShake();
         spawnPop(f.x,f.y,'#ff4444',10);
         showMsg('❌','#ff4444',f.x,f.y-S(20));
